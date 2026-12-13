@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="tr">
 <head>
@@ -29,7 +30,7 @@ h1{font-size:clamp(30px,7vw,48px);line-height:1.05;margin:8px 0 12px}h2{margin:0
     <input id="playerName" class="field" maxlength="20" placeholder="Adını veya takma adını yaz">
     <button class="btn" id="startBtn">YARIŞMAYA BAŞLA</button>
     <button class="btn secondary" id="showLeadersBtn">LİDERLİK TABLOSU</button>
-    <div class="notice">Not: Global liderlik tablosunu açmak için aşağıdaki Firebase kurulumunu tamamlamak gerekir. Kurulum yapılana kadar oyun ve puan hesaplama çalışır.</div>
+    <div class="notice">Global liderlik tablosu Firebase üzerinden çalışır.</div>
   </section>
 
   <section id="quiz" class="card hidden">
@@ -59,24 +60,16 @@ h1{font-size:clamp(30px,7vw,48px);line-height:1.05;margin:8px 0 12px}h2{margin:0
   </section>
 </div>
 
-<!-- Firebase yapılandırmasını ekleyince global skor tablosu etkinleşir. -->
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
-/*
-  FIREBASE KURULUMU:
-  1) Firebase Console'da ücretsiz proje oluştur.
-  2) Web uygulaması ekle ve sana verilen firebaseConfig bilgilerini aşağıya yapıştır.
-  3) Firestore Database oluştur; test için başlat, sonra güvenlik kurallarını sınırla.
-  4) Firebase Console > Project settings > Your apps bölümünden config'i al.
-*/
 const firebaseConfig = {
-  apiKey: "BURAYA_API_KEY",
-  authDomain: "BURAYA_PROJECT_ID.firebaseapp.com",
-  projectId: "BURAYA_PROJECT_ID",
-  storageBucket: "BURAYA_PROJECT_ID.appspot.com",
-  messagingSenderId: "BURAYA_MESSAGING_SENDER_ID",
-  appId: "BURAYA_APP_ID"
+  apiKey: "AIzaSyBSXjcoVuS_j2NbzbNzl8t5ne_Xog9ZPp0",
+  authDomain: "hku-quiz.firebaseapp.com",
+  projectId: "hku-quiz",
+  storageBucket: "hku-quiz.firebasestorage.app",
+  messagingSenderId: "140641792990",
+  appId: "1:140641792990:web:21ca5a459131c730ea634f"
 };
 
 const questions = [
@@ -168,31 +161,77 @@ function finish(){
  saveScore(player,correct,percent);
 }
 function firebaseReady(){
- return firebaseConfig.apiKey!=="BURAYA_API_KEY" && firebaseConfig.projectId!=="BURAYA_PROJECT_ID" && window.firebase;
+ return window.firebase && firebaseConfig.apiKey && firebaseConfig.projectId==="hku-quiz";
 }
 async function initFirebase(){
  if(!firebaseReady())return false;
- try{if(!firebase.apps.length)firebase.initializeApp(firebaseConfig);db=firebase.firestore();return true}catch(e){console.error(e);return false}
+ try{
+  if(!firebase.apps.length)firebase.initializeApp(firebaseConfig);
+  db=firebase.firestore();
+  return true;
+ }catch(e){console.error(e);return false}
 }
 async function saveScore(name,score,percent){
- if(!(await initFirebase())){$("saveStatus").textContent="Oyun tamamlandı! Global tabloyu etkinleştirmek için Firebase bağlantısı henüz kurulmadı.";return}
+ if(!(await initFirebase())){
+  $("saveStatus").textContent="Firebase bağlantısı kurulamadı.";
+  return;
+ }
  try{
-  await db.collection("scores").add({name,score,percent,createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+  await db.collection("scores").add({
+   name:name,
+   score:score,
+   percent:percent,
+   createdAt:firebase.firestore.FieldValue.serverTimestamp()
+  });
   $("saveStatus").textContent="Puanın genel liderlik tablosuna kaydedildi!";
- }catch(e){$("saveStatus").textContent="Puan bu oturumda hesaplandı ancak tabloya kaydedilemedi. Firebase ayarlarını kontrol et."}
+ }catch(e){
+  console.error(e);
+  $("saveStatus").textContent="Puan kaydedilemedi. Firestore güvenlik kurallarını kontrol et.";
+ }
 }
 async function showLeaders(){
- $("leaderBox").classList.remove("hidden");$("leaderList").innerHTML="<li>Yükleniyor...</li>";
- if(!(await initFirebase())){$("leaderList").innerHTML="<li>Global tablo için Firebase bağlantısı henüz kurulmadı.</li>";return}
+ $("leaderBox").classList.remove("hidden");
+ $("leaderList").innerHTML="<li>Yükleniyor...</li>";
+ if(!(await initFirebase())){
+  $("leaderList").innerHTML="<li>Firebase bağlantısı kurulamadı.</li>";
+  return;
+ }
  try{
-  const snap=await db.collection("scores").orderBy("score","desc").orderBy("createdAt","asc").limit(20).get();
+  const snap=await db.collection("scores")
+   .orderBy("score","desc")
+   .orderBy("createdAt","asc")
+   .limit(20).get();
   $("leaderList").innerHTML="";
-  if(snap.empty){$("leaderList").innerHTML="<li>Henüz skor yok. İlk sen ol!</li>";return}
-  snap.forEach(doc=>{const d=doc.data(),li=document.createElement("li");li.textContent=`${d.name} — ${d.score}/30 (%${d.percent})`;$("leaderList").appendChild(li)});
- }catch(e){$("leaderList").innerHTML="<li>Liderlik tablosu alınamadı. Firestore kurallarını ve indeksleri kontrol et.</li>"}
+  if(snap.empty){
+   $("leaderList").innerHTML="<li>Henüz skor yok. İlk sen ol!</li>";
+   return;
+  }
+  snap.forEach(doc=>{
+   const d=doc.data();
+   const li=document.createElement("li");
+   li.textContent=`${d.name} — ${d.score}/30 (%${d.percent})`;
+   $("leaderList").appendChild(li);
+  });
+ }catch(e){
+  console.error(e);
+  $("leaderList").innerHTML="<li>Liderlik tablosu alınamadı. Firestore kurallarını veya indeksleri kontrol et.</li>";
+ }
 }
-$("startBtn").onclick=startGame;$("nextBtn").onclick=next;$("againBtn").onclick=()=>{show("start");$("playerName").value=player};
-$("leadersBtn").onclick=showLeaders;$("showLeadersBtn").onclick=()=>{show("result");$("hello").textContent="Genel sıralama";$("score").textContent="🏆";$("correct").textContent="—";$("wrong").textContent="—";$("percent").textContent="—";$("rankTitle").textContent="HKÜ QUIZ";$("rankMessage").textContent="En yüksek puanları görüntüle.";showLeaders()};
+$("startBtn").onclick=startGame;
+$("nextBtn").onclick=next;
+$("againBtn").onclick=()=>{show("start");$("playerName").value=player};
+$("leadersBtn").onclick=showLeaders;
+$("showLeadersBtn").onclick=()=>{
+ show("result");
+ $("hello").textContent="Genel sıralama";
+ $("score").textContent="🏆";
+ $("correct").textContent="—";
+ $("wrong").textContent="—";
+ $("percent").textContent="—";
+ $("rankTitle").textContent="HKÜ QUIZ";
+ $("rankMessage").textContent="En yüksek puanları görüntüle.";
+ showLeaders();
+};
 </script>
 </body>
 </html>
