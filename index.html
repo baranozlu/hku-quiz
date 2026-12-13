@@ -1,0 +1,148 @@
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HKÜ Quiz</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f5f3f4;color:#29232a;font-family:Arial,sans-serif}
+header{background:#65152c;color:white;text-align:center;padding:30px 15px}
+header h1{margin:0;font-size:32px;letter-spacing:2px}
+header p{margin:9px 0 0;color:#f0dce2}
+main{max-width:520px;margin:25px auto;padding:0 16px}
+.card{background:white;padding:24px;border-radius:18px;box-shadow:0 5px 20px #0000000c}
+h2{margin-top:0;color:#65152c}
+input{width:100%;padding:15px;border:1px solid #ddd;border-radius:10px;font-size:16px;margin:12px 0}
+button{width:100%;padding:15px;margin-top:10px;border:0;border-radius:10px;background:#701b35;color:white;font-size:16px;font-weight:bold;cursor:pointer}
+button.secondary{background:#eee;color:#65152c}
+button:disabled{opacity:.5}
+.option{background:#f5edf0;color:#4b2330;text-align:left;border:2px solid transparent}
+.option.selected{border-color:#701b35;background:#ead6dd}
+.small{color:#777;font-size:14px}
+.hidden{display:none}
+.progress{height:8px;background:#eee;border-radius:8px;margin:20px 0}
+#bar{height:8px;width:0;background:#701b35;border-radius:8px}
+</style>
+</head>
+<body>
+<header>
+<h1>HKÜ QUIZ</h1>
+<p>Bilgini test et, liderliğe yüksel!</p>
+</header>
+<main>
+<section class="card" id="home">
+<h2>Yarışmaya Hoş Geldin!</h2>
+<p>İsmini gir ve kategorini seç.</p>
+<input id="name" placeholder="Adın veya takma adın">
+<h3>Kategori seç</h3>
+<button onclick="start('hku')">HKÜ Hakkında</button>
+<button onclick="start('uni')">Üniversite Hayatı</button>
+<p class="small">Süre sınırı yok. Her yarışma 20 soru.</p>
+</section>
+
+<section class="card hidden" id="game">
+<p class="small" id="category"></p>
+<p id="number"></p>
+<div class="progress"><div id="bar"></div></div>
+<h2 id="question"></h2>
+<div id="options"></div>
+<button id="next" onclick="nextQuestion()" disabled>Sonraki Soru</button>
+</section>
+
+<section class="card hidden" id="result">
+<h2>Yarışma Tamamlandı!</h2>
+<h1 id="score"></h1>
+<p id="details"></p>
+<button onclick="location.reload()">Ana Sayfaya Dön</button>
+</section>
+</main>
+<script>
+const questions={
+hku:[
+["HKÜ hangi şehirde bulunur?",["Gaziantep","Ankara","İstanbul","İzmir"],0],
+["HKÜ'nün açılımı nedir?",["Hasan Kalyoncu Üniversitesi","Halk Kültür Üniversitesi","Havacılık Kurumları Üniversitesi","Hasan Korkmaz Üniversitesi"],0],
+["Üniversitelerde öğrencilerin akademik danışmanı kimdir?",["Akademik danışman","Güvenlik görevlisi","Kantin çalışanı","Şoför"],0],
+["Üniversitede notların açıklandığı sistem genellikle nedir?",["Öğrenci bilgi sistemi","Kargo sistemi","Banka sistemi","E-posta kutusu"],0],
+["Üniversitede ders programını kim belirler?",["Üniversitenin ilgili akademik birimleri","Öğrenciler tek başına","Belediye","Kantin"],0],
+["Üniversitede akademik yıl genellikle hangi dönemlerden oluşur?",["Güz ve bahar","Yaz ve kış","İlkbahar ve sonbahar","Tek dönem"],0],
+["Üniversitede bir bölümün başında kim bulunur?",["Bölüm başkanı","Sınıf temsilcisi","Güvenlik amiri","Kütüphaneci"],0],
+["Üniversite kütüphanesinin temel amacı nedir?",["Bilgi ve kaynak sağlamak","Yemek sunmak","Ulaşım sağlamak","Spor yaptırmak"],0],
+["Üniversitede öğrenci toplulukları ne amaçla kurulur?",["Ortak ilgi alanlarında etkinlik yapmak","Sınav notu vermek","Dersleri iptal etmek","Diploma düzenlemek"],0],
+["Üniversitede akademik takvim neyi gösterir?",["Dönem ve sınav tarihlerini","Yemek fiyatlarını","Otobüs saatlerini","Hava durumunu"],0],
+["Üniversitede rektör kimdir?",["Üniversitenin en üst yöneticisi","Sınıf başkanı","Kütüphane görevlisi","Öğrenci temsilcisi"],0],
+["Üniversitede fakülte neyi ifade eder?",["Akademik birimi","Bir sınav türünü","Bir burs türünü","Bir öğrenci kulübünü"],0],
+["Üniversitede seçmeli ders nedir?",["Öğrencinin seçenekler arasından aldığı ders","Zorunlu staj","Sınav sonucu","Mezuniyet belgesi"],0],
+["Üniversitede transkript nedir?",["Not ve ders geçmişini gösteren belge","Kimlik kartı","Ders kitabı","Yemekhane kartı"],0],
+["Üniversitede yatay geçiş ne anlama gelir?",["Başka bir programa veya üniversiteye geçiş","Sınıf değiştirmek","Ders iptal etmek","Sınav tekrarı"],0],
+["Üniversitede mezuniyet için ne gerekir?",["Programın mezuniyet şartlarını tamamlamak","Sadece kulübe katılmak","Bir etkinlik düzenlemek","Kütüphaneye üye olmak"],0],
+["Üniversitede senato hangi konularda görev alır?",["Akademik konularda","Kantin menüsünde","Ulaşım tarifesinde","Spor müsabakalarında"],0],
+["Üniversitede öğrenci işleri neyle ilgilenir?",["Öğrenci işlemleriyle","Yemek üretimiyle","Güvenlik eğitimiyle","Spor salonuyla"],0],
+["Üniversitede çift anadal ne sağlar?",["İki ayrı lisans programında eğitim imkânı","İki sınava aynı anda girmek","İki kulübe üye olmak","İki dönem tatil yapmak"],0],
+["Üniversitede akademik dürüstlük neyi gerektirir?",["Kaynak göstermek ve intihalden kaçınmak","Kopya çekmek","Başkalarının çalışmasını sahiplenmek","Sınavı başkasına yaptırmak"],0]
+],
+uni:[
+["Üniversitede vize sınavı genellikle ne zaman yapılır?",["Dönem ortasında","Dönem başlamadan","Mezuniyetten sonra","Yaz tatilinde"],0],
+["Final sınavı genellikle ne zaman yapılır?",["Dönem sonunda","İlk hafta","Kayıt gününde","Ara tatilde"],0],
+["GPA neyi ifade eder?",["Genel not ortalamasını","Devamsızlık sayısını","Ders saatini","Burs miktarını"],0],
+["Erasmus programı ne sağlar?",["Yurt dışında eğitim deneyimi","Ücretsiz telefon","Otomatik mezuniyet","Sınırsız devamsızlık"],0],
+["AKTS neyi ölçmek için kullanılır?",["Derslerin iş yükünü","Sınav salonunu","Yemek ücretini","Öğrenci yaşını"],0],
+["Öğrenci kulüplerinin temel amacı nedir?",["Sosyal ve akademik etkinlikler düzenlemek","Notları değiştirmek","Sınav yapmak","Ders programı hazırlamak"],0],
+["Devamsızlık neyi ifade eder?",["Derse katılmama durumunu","Sınav başarısını","Not ortalamasını","Burs miktarını"],0],
+["Kütüphanede sessizliğin amacı nedir?",["Çalışma ortamını korumak","Etkinlik düzenlemek","Müzik dinlemek","Yemek yemek"],0],
+["CV'nin amacı nedir?",["Eğitim ve deneyimleri tanıtmak","Sınav sonucu açıklamak","Ders seçmek","Not hesaplamak"],0],
+["Stajın amacı nedir?",["Mesleki deneyim kazanmak","Derslerden kaçmak","Mezuniyeti iptal etmek","Sınavları kaldırmak"],0],
+["Referans mektubu nedir?",["Bir kişinin yetkinliklerini tanıtan yazı","Ders notu","Öğrenci kimliği","Sınav kâğıdı"],0],
+["Networking ne demektir?",["Profesyonel bağlantılar kurmak","İnternet hızını ölçmek","Sınava hazırlanmak","Ders seçmek"],0],
+["Akademik danışmana ne zaman başvurulur?",["Ders ve akademik süreçlerle ilgili konularda","Yemek siparişi için","Ulaşım kartı için","Telefon tamiri için"],0],
+["Bursun amacı nedir?",["Eğitim masraflarına destek olmak","Sınavı geçmek","Ders seçmek","Devamsızlığı silmek"],0],
+["Öğrenci kimlik kartı ne işe yarar?",["Öğrenciliği tanıtmak","Diploma yerine geçmek","Not vermek","Ders anlatmak"],0],
+["Bir sunum hazırlarken en önemli noktalardan biri nedir?",["Anlaşılır ve düzenli anlatım","Çok küçük yazı kullanmak","Kaynakları gizlemek","Konudan uzaklaşmak"],0],
+["Grup çalışmasının faydası nedir?",["İş birliği becerisi geliştirmek","Sorumluluğu yok etmek","İletişimi kesmek","Dersi iptal etmek"],0],
+["İntihal ne demektir?",["Başkalarının çalışmasını kaynak göstermeden kullanmak","Kaynakça hazırlamak","Not tutmak","Grup çalışması yapmak"],0],
+["Öğrenci değişim programı ne sağlar?",["Başka bir kurumda eğitim deneyimi","Otomatik burs","Sınırsız tatil","Sınavsız diploma"],0],
+["Mezuniyet sonrası kariyer planı ne işe yarar?",["Mesleki hedefleri belirlemeye","Dersleri silmeye","Notları değiştirmeye","Sınavları kaldırmaya"],0]
+]
+};
+let list=[],index=0,correct=0,selected=null,player="";
+function start(cat){
+player=document.getElementById("name").value.trim();
+if(!player){alert("Lütfen bir isim gir!");return;}
+list=questions[cat];index=0;correct=0;
+document.getElementById("home").classList.add("hidden");
+document.getElementById("game").classList.remove("hidden");
+document.getElementById("category").textContent=cat==="hku"?"HKÜ Hakkında":"Üniversite Hayatı";
+showQuestion();
+}
+function showQuestion(){
+selected=null;
+document.getElementById("next").disabled=true;
+document.getElementById("number").textContent=`Soru ${index+1} / 20`;
+document.getElementById("bar").style.width=(index/20*100)+"%";
+document.getElementById("question").textContent=list[index][0];
+const box=document.getElementById("options");box.innerHTML="";
+list[index][1].forEach((answer,i)=>{
+let b=document.createElement("button");b.className="option";b.textContent=String.fromCharCode(65+i)+") "+answer;
+b.onclick=()=>choose(i,b);box.appendChild(b);
+});
+}
+function choose(i,b){
+if(selected!==null)return;
+selected=i;
+document.querySelectorAll(".option").forEach(x=>x.disabled=true);
+b.classList.add("selected");
+if(i===list[index][2])correct++;
+document.getElementById("next").disabled=false;
+}
+function nextQuestion(){
+index++;
+if(index<20){showQuestion();return;}
+document.getElementById("game").classList.add("hidden");
+document.getElementById("result").classList.remove("hidden");
+document.getElementById("score").textContent=(correct*5)+" / 100";
+document.getElementById("details").textContent=`${player}, 20 soruda ${correct} doğru, ${20-correct} yanlış yaptın.`;
+}
+</script>
+</body>
+</html>
