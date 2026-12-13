@@ -1,148 +1,198 @@
-
 <!DOCTYPE html>
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101827">
 <title>HKÜ Quiz</title>
 <style>
-*{box-sizing:border-box}
-body{margin:0;background:#f5f3f4;color:#29232a;font-family:Arial,sans-serif}
-header{background:#65152c;color:white;text-align:center;padding:30px 15px}
-header h1{margin:0;font-size:32px;letter-spacing:2px}
-header p{margin:9px 0 0;color:#f0dce2}
-main{max-width:520px;margin:25px auto;padding:0 16px}
-.card{background:white;padding:24px;border-radius:18px;box-shadow:0 5px 20px #0000000c}
-h2{margin-top:0;color:#65152c}
-input{width:100%;padding:15px;border:1px solid #ddd;border-radius:10px;font-size:16px;margin:12px 0}
-button{width:100%;padding:15px;margin-top:10px;border:0;border-radius:10px;background:#701b35;color:white;font-size:16px;font-weight:bold;cursor:pointer}
-button.secondary{background:#eee;color:#65152c}
-button:disabled{opacity:.5}
-.option{background:#f5edf0;color:#4b2330;text-align:left;border:2px solid transparent}
-.option.selected{border-color:#701b35;background:#ead6dd}
-.small{color:#777;font-size:14px}
-.hidden{display:none}
-.progress{height:8px;background:#eee;border-radius:8px;margin:20px 0}
-#bar{height:8px;width:0;background:#701b35;border-radius:8px}
+:root{--bg:#0b1220;--panel:#141f32;--panel2:#1b2940;--text:#f5f7fb;--muted:#aab6c8;--gold:#f4c95d;--blue:#7db4ff;--green:#6bd6a1;--red:#ff8585}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top,#1a2b48 0,#0b1220 55%);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh;padding:20px}
+.wrap{max-width:720px;margin:0 auto}.top{display:flex;justify-content:space-between;align-items:center;margin:6px 0 22px}.logo{font-weight:900;letter-spacing:.08em;color:var(--gold)}.pill{font-size:12px;color:var(--muted);border:1px solid #34445f;padding:7px 11px;border-radius:99px}
+.card{background:rgba(20,31,50,.96);border:1px solid #293a56;border-radius:24px;padding:24px;box-shadow:0 18px 55px #0005}
+h1{font-size:clamp(30px,7vw,48px);line-height:1.05;margin:8px 0 12px}h2{margin:0 0 12px;font-size:24px}p{color:var(--muted);line-height:1.65}.accent{color:var(--gold)}.field{width:100%;padding:15px 16px;border-radius:13px;border:1px solid #40516d;background:#0d1728;color:white;font-size:16px;margin:12px 0 16px;outline:none}
+.btn{border:0;border-radius:13px;padding:15px 18px;background:var(--gold);color:#172033;font-weight:850;font-size:16px;cursor:pointer;width:100%;margin-top:10px}.btn.secondary{background:#263750;color:#fff}.btn:disabled{opacity:.45;cursor:not-allowed}
+.small{font-size:13px;color:var(--muted)}.hidden{display:none!important}.progress{height:8px;background:#263750;border-radius:99px;overflow:hidden;margin:18px 0}.bar{height:100%;background:var(--gold);width:0;transition:width .2s}
+.meta{display:flex;justify-content:space-between;color:var(--muted);font-size:13px}.question{font-size:21px;line-height:1.4;margin:20px 0}.answers{display:grid;gap:10px}.answer{width:100%;text-align:left;padding:15px;border-radius:14px;border:1px solid #3a4c68;background:#1b2940;color:#f5f7fb;font-size:15px;cursor:pointer}.answer.selected{border-color:var(--gold);background:#3b3525}.answer:disabled{cursor:default;opacity:.9}.result{text-align:center}.score{font-size:54px;font-weight:900;color:var(--gold);margin:8px}.title{font-size:25px;font-weight:900;margin:14px 0;color:var(--gold)}.message{text-align:left;background:#1b2940;border-radius:16px;padding:18px;line-height:1.75;color:#e7edf7;margin:18px 0}.statrow{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:18px 0}.stat{background:#1b2940;padding:13px 6px;border-radius:13px}.stat strong{display:block;font-size:22px}.stat span{font-size:12px;color:var(--muted)}.leader{margin-top:22px;text-align:left}.leader ol{padding-left:25px;color:#e7edf7}.leader li{padding:7px 0;border-bottom:1px solid #293a56}.notice{font-size:12px;color:#9eacc1;margin-top:14px;line-height:1.5}
+@media(max-width:480px){body{padding:12px}.card{padding:19px}.question{font-size:19px}}
 </style>
 </head>
 <body>
-<header>
-<h1>HKÜ QUIZ</h1>
-<p>Bilgini test et, liderliğe yüksel!</p>
-</header>
-<main>
-<section class="card" id="home">
-<h2>Yarışmaya Hoş Geldin!</h2>
-<p>İsmini gir ve kategorini seç.</p>
-<input id="name" placeholder="Adın veya takma adın">
-<h3>Kategori seç</h3>
-<button onclick="start('hku')">HKÜ Hakkında</button>
-<button onclick="start('uni')">Üniversite Hayatı</button>
-<p class="small">Süre sınırı yok. Her yarışma 20 soru.</p>
-</section>
+<div class="wrap">
+  <div class="top"><div class="logo">HKÜ <span class="accent">QUIZ</span></div><div class="pill">30 SORU · SÜRESİZ</div></div>
 
-<section class="card hidden" id="game">
-<p class="small" id="category"></p>
-<p id="number"></p>
-<div class="progress"><div id="bar"></div></div>
-<h2 id="question"></h2>
-<div id="options"></div>
-<button id="next" onclick="nextQuestion()" disabled>Sonraki Soru</button>
-</section>
+  <section id="start" class="card">
+    <div class="pill">HASAN KALYONCU ÜNİVERSİTESİ</div>
+    <h1>Kampüsü ne kadar <span class="accent">tanıyorsun?</span></h1>
+    <p>30 soruluk HKÜ Quiz'e hoş geldin! Sorular karışık gelecek. Süre sınırı yok; bildiklerini göster, sonucu gör ve liderlik tablosuna adını yazdır.</p>
+    <label for="playerName" class="small">Yarışmada görünecek adın</label>
+    <input id="playerName" class="field" maxlength="20" placeholder="Adını veya takma adını yaz">
+    <button class="btn" id="startBtn">YARIŞMAYA BAŞLA</button>
+    <button class="btn secondary" id="showLeadersBtn">LİDERLİK TABLOSU</button>
+    <div class="notice">Not: Global liderlik tablosunu açmak için aşağıdaki Firebase kurulumunu tamamlamak gerekir. Kurulum yapılana kadar oyun ve puan hesaplama çalışır.</div>
+  </section>
 
-<section class="card hidden" id="result">
-<h2>Yarışma Tamamlandı!</h2>
-<h1 id="score"></h1>
-<p id="details"></p>
-<button onclick="location.reload()">Ana Sayfaya Dön</button>
-</section>
-</main>
+  <section id="quiz" class="card hidden">
+    <div class="meta"><span id="qNumber">Soru 1 / 30</span><span id="answered">0 cevaplandı</span></div>
+    <div class="progress"><div id="bar" class="bar"></div></div>
+    <div class="question" id="questionText"></div>
+    <div class="answers" id="answers"></div>
+    <button class="btn" id="nextBtn" disabled>SONRAKİ SORU</button>
+  </section>
+
+  <section id="result" class="card result hidden">
+    <div class="pill">YARIŞMA TAMAMLANDI</div>
+    <h2 id="hello"></h2>
+    <div class="score" id="score">0/30</div>
+    <div class="small">DOĞRU CEVAP</div>
+    <div class="statrow">
+      <div class="stat"><strong id="correct">0</strong><span>Doğru</span></div>
+      <div class="stat"><strong id="wrong">0</strong><span>Yanlış</span></div>
+      <div class="stat"><strong id="percent">0%</strong><span>Başarı</span></div>
+    </div>
+    <div class="title" id="rankTitle"></div>
+    <div class="message" id="rankMessage"></div>
+    <button class="btn" id="againBtn">YENİDEN OYNA</button>
+    <button class="btn secondary" id="leadersBtn">LİDERLİK TABLOSUNU GÖR</button>
+    <div class="notice" id="saveStatus">Puanın kaydediliyor...</div>
+    <div class="leader hidden" id="leaderBox"><h2>🏆 Genel Liderlik Tablosu</h2><ol id="leaderList"></ol></div>
+  </section>
+</div>
+
+<!-- Firebase yapılandırmasını ekleyince global skor tablosu etkinleşir. -->
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
-const questions={
-hku:[
-["HKÜ hangi şehirde bulunur?",["Gaziantep","Ankara","İstanbul","İzmir"],0],
-["HKÜ'nün açılımı nedir?",["Hasan Kalyoncu Üniversitesi","Halk Kültür Üniversitesi","Havacılık Kurumları Üniversitesi","Hasan Korkmaz Üniversitesi"],0],
-["Üniversitelerde öğrencilerin akademik danışmanı kimdir?",["Akademik danışman","Güvenlik görevlisi","Kantin çalışanı","Şoför"],0],
-["Üniversitede notların açıklandığı sistem genellikle nedir?",["Öğrenci bilgi sistemi","Kargo sistemi","Banka sistemi","E-posta kutusu"],0],
-["Üniversitede ders programını kim belirler?",["Üniversitenin ilgili akademik birimleri","Öğrenciler tek başına","Belediye","Kantin"],0],
-["Üniversitede akademik yıl genellikle hangi dönemlerden oluşur?",["Güz ve bahar","Yaz ve kış","İlkbahar ve sonbahar","Tek dönem"],0],
-["Üniversitede bir bölümün başında kim bulunur?",["Bölüm başkanı","Sınıf temsilcisi","Güvenlik amiri","Kütüphaneci"],0],
-["Üniversite kütüphanesinin temel amacı nedir?",["Bilgi ve kaynak sağlamak","Yemek sunmak","Ulaşım sağlamak","Spor yaptırmak"],0],
-["Üniversitede öğrenci toplulukları ne amaçla kurulur?",["Ortak ilgi alanlarında etkinlik yapmak","Sınav notu vermek","Dersleri iptal etmek","Diploma düzenlemek"],0],
-["Üniversitede akademik takvim neyi gösterir?",["Dönem ve sınav tarihlerini","Yemek fiyatlarını","Otobüs saatlerini","Hava durumunu"],0],
-["Üniversitede rektör kimdir?",["Üniversitenin en üst yöneticisi","Sınıf başkanı","Kütüphane görevlisi","Öğrenci temsilcisi"],0],
-["Üniversitede fakülte neyi ifade eder?",["Akademik birimi","Bir sınav türünü","Bir burs türünü","Bir öğrenci kulübünü"],0],
-["Üniversitede seçmeli ders nedir?",["Öğrencinin seçenekler arasından aldığı ders","Zorunlu staj","Sınav sonucu","Mezuniyet belgesi"],0],
-["Üniversitede transkript nedir?",["Not ve ders geçmişini gösteren belge","Kimlik kartı","Ders kitabı","Yemekhane kartı"],0],
-["Üniversitede yatay geçiş ne anlama gelir?",["Başka bir programa veya üniversiteye geçiş","Sınıf değiştirmek","Ders iptal etmek","Sınav tekrarı"],0],
-["Üniversitede mezuniyet için ne gerekir?",["Programın mezuniyet şartlarını tamamlamak","Sadece kulübe katılmak","Bir etkinlik düzenlemek","Kütüphaneye üye olmak"],0],
-["Üniversitede senato hangi konularda görev alır?",["Akademik konularda","Kantin menüsünde","Ulaşım tarifesinde","Spor müsabakalarında"],0],
-["Üniversitede öğrenci işleri neyle ilgilenir?",["Öğrenci işlemleriyle","Yemek üretimiyle","Güvenlik eğitimiyle","Spor salonuyla"],0],
-["Üniversitede çift anadal ne sağlar?",["İki ayrı lisans programında eğitim imkânı","İki sınava aynı anda girmek","İki kulübe üye olmak","İki dönem tatil yapmak"],0],
-["Üniversitede akademik dürüstlük neyi gerektirir?",["Kaynak göstermek ve intihalden kaçınmak","Kopya çekmek","Başkalarının çalışmasını sahiplenmek","Sınavı başkasına yaptırmak"],0]
-],
-uni:[
-["Üniversitede vize sınavı genellikle ne zaman yapılır?",["Dönem ortasında","Dönem başlamadan","Mezuniyetten sonra","Yaz tatilinde"],0],
-["Final sınavı genellikle ne zaman yapılır?",["Dönem sonunda","İlk hafta","Kayıt gününde","Ara tatilde"],0],
-["GPA neyi ifade eder?",["Genel not ortalamasını","Devamsızlık sayısını","Ders saatini","Burs miktarını"],0],
-["Erasmus programı ne sağlar?",["Yurt dışında eğitim deneyimi","Ücretsiz telefon","Otomatik mezuniyet","Sınırsız devamsızlık"],0],
-["AKTS neyi ölçmek için kullanılır?",["Derslerin iş yükünü","Sınav salonunu","Yemek ücretini","Öğrenci yaşını"],0],
-["Öğrenci kulüplerinin temel amacı nedir?",["Sosyal ve akademik etkinlikler düzenlemek","Notları değiştirmek","Sınav yapmak","Ders programı hazırlamak"],0],
-["Devamsızlık neyi ifade eder?",["Derse katılmama durumunu","Sınav başarısını","Not ortalamasını","Burs miktarını"],0],
-["Kütüphanede sessizliğin amacı nedir?",["Çalışma ortamını korumak","Etkinlik düzenlemek","Müzik dinlemek","Yemek yemek"],0],
-["CV'nin amacı nedir?",["Eğitim ve deneyimleri tanıtmak","Sınav sonucu açıklamak","Ders seçmek","Not hesaplamak"],0],
-["Stajın amacı nedir?",["Mesleki deneyim kazanmak","Derslerden kaçmak","Mezuniyeti iptal etmek","Sınavları kaldırmak"],0],
-["Referans mektubu nedir?",["Bir kişinin yetkinliklerini tanıtan yazı","Ders notu","Öğrenci kimliği","Sınav kâğıdı"],0],
-["Networking ne demektir?",["Profesyonel bağlantılar kurmak","İnternet hızını ölçmek","Sınava hazırlanmak","Ders seçmek"],0],
-["Akademik danışmana ne zaman başvurulur?",["Ders ve akademik süreçlerle ilgili konularda","Yemek siparişi için","Ulaşım kartı için","Telefon tamiri için"],0],
-["Bursun amacı nedir?",["Eğitim masraflarına destek olmak","Sınavı geçmek","Ders seçmek","Devamsızlığı silmek"],0],
-["Öğrenci kimlik kartı ne işe yarar?",["Öğrenciliği tanıtmak","Diploma yerine geçmek","Not vermek","Ders anlatmak"],0],
-["Bir sunum hazırlarken en önemli noktalardan biri nedir?",["Anlaşılır ve düzenli anlatım","Çok küçük yazı kullanmak","Kaynakları gizlemek","Konudan uzaklaşmak"],0],
-["Grup çalışmasının faydası nedir?",["İş birliği becerisi geliştirmek","Sorumluluğu yok etmek","İletişimi kesmek","Dersi iptal etmek"],0],
-["İntihal ne demektir?",["Başkalarının çalışmasını kaynak göstermeden kullanmak","Kaynakça hazırlamak","Not tutmak","Grup çalışması yapmak"],0],
-["Öğrenci değişim programı ne sağlar?",["Başka bir kurumda eğitim deneyimi","Otomatik burs","Sınırsız tatil","Sınavsız diploma"],0],
-["Mezuniyet sonrası kariyer planı ne işe yarar?",["Mesleki hedefleri belirlemeye","Dersleri silmeye","Notları değiştirmeye","Sınavları kaldırmaya"],0]
-]
+/*
+  FIREBASE KURULUMU:
+  1) Firebase Console'da ücretsiz proje oluştur.
+  2) Web uygulaması ekle ve sana verilen firebaseConfig bilgilerini aşağıya yapıştır.
+  3) Firestore Database oluştur; test için başlat, sonra güvenlik kurallarını sınırla.
+  4) Firebase Console > Project settings > Your apps bölümünden config'i al.
+*/
+const firebaseConfig = {
+  apiKey: "BURAYA_API_KEY",
+  authDomain: "BURAYA_PROJECT_ID.firebaseapp.com",
+  projectId: "BURAYA_PROJECT_ID",
+  storageBucket: "BURAYA_PROJECT_ID.appspot.com",
+  messagingSenderId: "BURAYA_MESSAGING_SENDER_ID",
+  appId: "BURAYA_APP_ID"
 };
-let list=[],index=0,correct=0,selected=null,player="";
-function start(cat){
-player=document.getElementById("name").value.trim();
-if(!player){alert("Lütfen bir isim gir!");return;}
-list=questions[cat];index=0;correct=0;
-document.getElementById("home").classList.add("hidden");
-document.getElementById("game").classList.remove("hidden");
-document.getElementById("category").textContent=cat==="hku"?"HKÜ Hakkında":"Üniversite Hayatı";
-showQuestion();
+
+const questions = [
+ {q:"HKÜ hangi yıl kurulmuştur?",a:["2005","2010","2008","2012"],c:2},
+ {q:"Starbucks'ta 6 saat boyunca aralıksız oturan bir öğrencinin yaptığı eylemin sözlük tanımı nedir?",a:["Ders çalışmak","Gözlem yapmak","Piyasa yapmak","Kahve içmek"],c:2},
+ {q:"Öğrencilere akademik konularda rehberlik eden kişi kimdir?",a:["Akademik danışman","Öğrenci temsilcisi","Bölüm sekreteri","Dekan yardımcısı"],c:0},
+ {q:"HKÜ'de öğrenci topluluklarıyla ilgilenen birim hangisidir?",a:["Öğrenci İşleri","Sağlık, Kültür ve Spor Daire Başkanlığı","Personel Daire Başkanlığı","Yapı İşleri"],c:1},
+ {q:"Sınavlardan önceki gece WhatsApp grubuna “Arkadaşlar not var mı?” yazınca hangi cevabı alırsın?",a:["+99 fotoğraf","Maalesef yok","Bulmaya çalışayım","Görüldü"],c:0},
+ {q:"GANO neyi ifade eder?",a:["Genel not ortalaması","Günlük akademik not","Geçici başarı puanı","Genel devam oranı"],c:0},
+ {q:"HKÜ'nün rektörü kimdir?",a:["Türkay Dereli","Prof. Dr. Gül Rengin Küçükerdoğan","Nihat Hatipoğlu","Yavuz Coşkun"],c:1},
+ {q:"“Kütüphaneye çalışmaya gidiyorum” deyip 3 saat sonra hâlâ kafede olan öğrenci için ne söylenir?",a:["Akademik disiplin","Zaman yönetimi","Kampüse adaptasyon","Önceliklerin değişmesi"],c:3},
+ {q:"Öğrencinin aldığı dersleri ve notlarını gösteren belge nedir?",a:["Diploma","Öğrenci belgesi","Transkript","Müfredat"],c:2},
+ {q:"Aşağıdakilerden hangisi HKÜ'deki topluluklardan değildir?",a:["Nane Limon Topluluğu","Sivil Havacılık Topluluğu","Kadın Hakları Topluluğu","Büyükbaş Hayvancılık Topluluğu"],c:3},
+ {q:"Grup projesinde bütün işi tek kişinin yapması hangi duruma örnektir?",a:["İş birliği eksikliği","Etkili iletişim","Takım çalışması","Görev paylaşımı"],c:0},
+ {q:"“Hiç çalışmadım” deyip sınavdan yüksek alan öğrencinin yaptığı nedir?",a:["Akademik tesadüf","Psikolojik savaş","Gizli hazırlık","Öğrenci klasiği"],c:2},
+ {q:"Erasmus+ hangi amaçla kullanılan bir programdır?",a:["Üniversite sınavı","Uluslararası öğrenci değişimi","İş başvurusu","Burs başvurusu"],c:1},
+ {q:"09.00 dersine 06.00'ya alarm kuran birisinin hayatındaki en yakın arkadaşı muhtemelen kimdir?",a:["Kitaplar","Telefon","B53","Yemek"],c:2},
+ {q:"Sınava geç kalan bir öğrencinin yapması gereken en mantıklı şey nedir?",a:["Eve dönmek","Arkadaşını beklemek","Sınav salonuna gitmek","Sınavı başka güne bırakmak"],c:2},
+ {q:"HKÜ'nün radyo kanalının adı nedir?",a:["Radyo Üniversite","Radyo Gaziantep","HKÜ Radyo","Kampüs FM"],c:2},
+ {q:"Öğrenci topluluklarının temel amaçlarından biri nedir?",a:["Ders programı hazırlamak","Sınav yapmak","Not vermek","Sosyal, kültürel ve akademik etkinlikler düzenlemek"],c:3},
+ {q:"Sınav tarihleri nereden kontrol edilir?",a:["Yemekhane menüsünden","Kütüphane kataloğundan","Akademik takvimden ve OBS'den","Kampüs haritasından"],c:2},
+ {q:"Golf sahasına giden bir öğrencinin sahaya gitme amacı hangisidir?",a:["Golf oynamak","Golf eğitimi almak","Spor yapmak","Çimlerde oturmak"],c:3},
+ {q:"Bir öğrenci topluluğunun düzenleyebileceği etkinlik hangisidir?",a:["Üniversite sınavı","Ders kaydı","Havacılık söyleşisi","Not açıklama toplantısı"],c:2},
+ {q:"Üniversite hayatında networking ne demektir?",a:["Ders programı yapmak","Mesleki ve profesyonel bağlantılar kurmak","Sınavlara hazırlanmak","Devamsızlık takibi yapmak"],c:1},
+ {q:"Bir dersten FF alan öğrenci ne yapmalıdır?",a:["Dersi tamamen unutmalıdır","Akademik kuralları kontrol edip dersin tekrarını planlamalıdır","Bölüm değiştirmelidir","Üniversiteden ayrılmalıdır"],c:1},
+ {q:"Topluluk etkinliklerinden haberdar olmanın en iyi yollarından biri nedir?",a:["Topluluk duyurularını takip etmek","Sadece sınav haftasını beklemek","Rastgele sınıflara sormak","OBS'yi sürekli yenilemek"],c:0},
+ {q:"Aşağıdakilerden hangisi HKÜ'de bulunan fakültelerden biri değildir?",a:["Turizm Fakültesi","Hukuk Fakültesi","Sağlık Bilimleri Fakültesi","Eczacılık Fakültesi"],c:3},
+ {q:"Bir öğrenci topluluğu yönetiminin önemli görevlerinden biri nedir?",a:["Sınav hazırlamak","Etkinlikleri organize etmek","Ders notu vermek","Devamsızlık girmek"],c:1},
+ {q:"HKÜ öğrencilerinin en çok çıktığı grup hangisidir?",a:["Sınıf grubu","Arkadaş grubu","Etkinlik grubu","Oryantasyon döneminde ısrarlar sonucu katıldığı topluluk grubu"],c:3},
+ {q:"Derse girmek üzereyken arkadaşından “Gelme, hoca yok” mesajı alan öğrenci ne yapar?",a:["Eve döner","Mesajın doğruluğunu teyit eder","Kampüste bekler","Starbucks'a gider"],c:3},
+ {q:"Öğrenci topluluklarına katılmanın temel faydalarından biri nedir?",a:["Sınavlardan muaf olmak","Sosyal çevre ve deneyim kazanmak","Devamsızlık hakkı kazanmak","Otomatik not yükseltmek"],c:1},
+ {q:"2026 Altın Baklava Film Festivali'nin jüri başkanlığını kim üstlenmiştir?",a:["Tamer Levent","Mehmet Bozdağ","Mert Yazıcıoğlu","Yağmur Taylan"],c:1},
+ {q:"2026 Altın Baklava Film Festivali'nin jüri üyeleri arasında aşağıdaki oyunculardan hangisi yer almıştır?",a:["Kerem Bürsin","Mert Yazıcıoğlu","Kıvanç Tatlıtuğ","Aras Bulut İynemli"],c:1}
+];
+
+const resultBands = [
+ {min:27,max:30,title:"REKTÖRLÜK SEVİYESİ 🎓",message:"Sen HKÜ'de sadece öğrenci değilsin, sanki üniversitenin kuruluşundan beri buradasın. Rektör kim, hangi birim ne iş yapar, kampüste nerede ne bulunur... Hepsini biliyorsun. Muhtemelen üniversitenin internet sitesini hazırlayan ekipte bile sen vardın. Sana artık öğrenci kartı değil, fahri kampüs yöneticiliği verilmeli. Tebrikler, bu kampüsün yaşayan arşivisin!"},
+ {min:23,max:26,title:"KAMPÜSÜN MÜDAVİMİ ☕",message:"Sen kampüsü gerçekten tanıyorsun. Hangi köşede ne var, nerede vakit geçirilir, üniversitede neler dönüyor... Bunlar senin için sır değil. Ders programından daha iyi bildiğin şey kampüsün sosyal hayatı olabilir. Belki her etkinliğe katılmıyorsun ama olup bitenden haberdarsın. Birkaç soruda takılmış olabilirsin ama genel olarak HKÜ ruhunu yakalamışsın. Kahveni al, yerin belli!"},
+ {min:18,max:22,title:"HKÜ'NÜN YERLİSİ 😎",message:"Fena değilsin! Üniversite hayatına alışmış, bazı şeyleri çözmüş ama hâlâ keşfedecek çok şeyi olan bir öğrencisin. Bazı soruları hiç düşünmeden bildin, bazılarında ise tamamen şansa güvendin. Kampüste yolunu buluyorsun ama her şeyi bildiğini söylemek biraz iddialı olur. Biraz daha dikkat, biraz daha kampüs dedikodusu ve bir sonraki yarışmada zirve senin olabilir."},
+ {min:12,max:17,title:"ORTALAMA HKÜ ÖĞRENCİSİ 📚",message:"Tam olarak üniversite hayatının ortasındasın. Bazı şeyleri biliyorsun, bazılarını arkadaş grubuna sorsan daha iyi olurdu. Soruların bir kısmında bilgin konuştu, diğer kısmında iç sesin 'Bence C' dedi. Kampüste bulunmuşsun, bazı şeylere şahit olmuşsun ama belli ki birkaç ayrıntıyı kaçırmışsın. Üzülme, bu sonuçla hâlâ gayet iyi bir HKÜ öğrencisisin. Bir sonraki denemede daha iyisini yapabilirsin!"},
+ {min:6,max:11,title:"ORYANTASYON HÂLÂ DEVAM EDİYOR 🧭",message:"Seninle kampüsü yeniden keşfetmemiz gerekiyor. Bazı sorularda doğru cevaba yaklaşmışsın ama aradaki küçük detaylar seni ele vermiş. Belki derslikleri biliyorsun ama üniversitenin geri kalanında biraz kaybolmuş olabilirsin. Öğrenci topluluklarını, kampüs noktalarını ve HKÜ'nün hikâyesini daha yakından tanımanın zamanı gelmiş. Bir dahaki sefere Starbucks'ta otururken biraz da üniversiteyi öğren!"},
+ {min:0,max:5,title:"YANLIŞ KAMPÜSE Mİ GELDİN? 😭",message:"Açık konuşalım, bu sonuç biraz düşündürücü. Soruların bazılarına cevap verirken HKÜ'de öğrenci olduğundan emin olmak istedik. Belki kampüse yeni geldin, belki de bütün enerjini ders dışındaki aktivitelere ayırdın. Rektörü tanımıyor olabilirsin, kampüsteki bazı yerleri bilmiyor olabilirsin ama artık hiçbir bahanen yok. Biraz kampüs turu, biraz üniversite araştırması ve bolca arkadaş sohbeti gerekiyor. Bu yarışmayı unutma, çünkü rövanşta senden daha iyi bir sonuç bekliyoruz!"}
+];
+
+let player="",round=[],index=0,correct=0,selected=null,db=null;
+const $=id=>document.getElementById(id);
+function shuffle(arr){return [...arr].sort(()=>Math.random()-.5)}
+function show(id){["start","quiz","result"].forEach(x=>$(x).classList.toggle("hidden",x!==id))}
+function startGame(){
+ player=$("playerName").value.trim();
+ if(!player){alert("Lütfen önce adını yaz.");$("playerName").focus();return}
+ round=shuffle(questions);index=0;correct=0;selected=null;show("quiz");renderQuestion();
 }
-function showQuestion(){
-selected=null;
-document.getElementById("next").disabled=true;
-document.getElementById("number").textContent=`Soru ${index+1} / 20`;
-document.getElementById("bar").style.width=(index/20*100)+"%";
-document.getElementById("question").textContent=list[index][0];
-const box=document.getElementById("options");box.innerHTML="";
-list[index][1].forEach((answer,i)=>{
-let b=document.createElement("button");b.className="option";b.textContent=String.fromCharCode(65+i)+") "+answer;
-b.onclick=()=>choose(i,b);box.appendChild(b);
-});
+function renderQuestion(){
+ const item=round[index];selected=null;
+ $("qNumber").textContent=`Soru ${index+1} / ${round.length}`;
+ $("answered").textContent=`${index} cevaplandı`;
+ $("bar").style.width=`${index/round.length*100}%`;
+ $("questionText").textContent=item.q;
+ $("answers").innerHTML="";
+ item.a.forEach((answer,i)=>{
+  const b=document.createElement("button");b.className="answer";b.textContent=String.fromCharCode(65+i)+") "+answer;
+  b.onclick=()=>choose(i,b);$("answers").appendChild(b);
+ });
+ $("nextBtn").disabled=true;
+ $("nextBtn").textContent=index===round.length-1?"SONUCU GÖR":"SONRAKİ SORU";
 }
-function choose(i,b){
-if(selected!==null)return;
-selected=i;
-document.querySelectorAll(".option").forEach(x=>x.disabled=true);
-b.classList.add("selected");
-if(i===list[index][2])correct++;
-document.getElementById("next").disabled=false;
+function choose(i,button){
+ if(selected!==null)return;selected=i;
+ [...$("answers").children].forEach(b=>b.disabled=true);
+ button.classList.add("selected");
+ if(i===round[index].c)correct++;
+ $("nextBtn").disabled=false;
 }
-function nextQuestion(){
-index++;
-if(index<20){showQuestion();return;}
-document.getElementById("game").classList.add("hidden");
-document.getElementById("result").classList.remove("hidden");
-document.getElementById("score").textContent=(correct*5)+" / 100";
-document.getElementById("details").textContent=`${player}, 20 soruda ${correct} doğru, ${20-correct} yanlış yaptın.`;
+function next(){
+ if(selected===null)return;
+ index++;
+ if(index<round.length)renderQuestion();else finish();
 }
+function finish(){
+ const wrong=round.length-correct,percent=Math.round(correct/round.length*100);
+ const band=resultBands.find(x=>correct>=x.min&&correct<=x.max);
+ $("hello").textContent=`${player}, sonuçların hazır!`;
+ $("score").textContent=`${correct}/${round.length}`;
+ $("correct").textContent=correct;$("wrong").textContent=wrong;$("percent").textContent=percent+"%";
+ $("rankTitle").textContent=band.title;$("rankMessage").textContent=band.message;
+ $("saveStatus").textContent="Puanın kaydediliyor...";
+ $("leaderBox").classList.add("hidden");show("result");
+ saveScore(player,correct,percent);
+}
+function firebaseReady(){
+ return firebaseConfig.apiKey!=="BURAYA_API_KEY" && firebaseConfig.projectId!=="BURAYA_PROJECT_ID" && window.firebase;
+}
+async function initFirebase(){
+ if(!firebaseReady())return false;
+ try{if(!firebase.apps.length)firebase.initializeApp(firebaseConfig);db=firebase.firestore();return true}catch(e){console.error(e);return false}
+}
+async function saveScore(name,score,percent){
+ if(!(await initFirebase())){$("saveStatus").textContent="Oyun tamamlandı! Global tabloyu etkinleştirmek için Firebase bağlantısı henüz kurulmadı.";return}
+ try{
+  await db.collection("scores").add({name,score,percent,createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+  $("saveStatus").textContent="Puanın genel liderlik tablosuna kaydedildi!";
+ }catch(e){$("saveStatus").textContent="Puan bu oturumda hesaplandı ancak tabloya kaydedilemedi. Firebase ayarlarını kontrol et."}
+}
+async function showLeaders(){
+ $("leaderBox").classList.remove("hidden");$("leaderList").innerHTML="<li>Yükleniyor...</li>";
+ if(!(await initFirebase())){$("leaderList").innerHTML="<li>Global tablo için Firebase bağlantısı henüz kurulmadı.</li>";return}
+ try{
+  const snap=await db.collection("scores").orderBy("score","desc").orderBy("createdAt","asc").limit(20).get();
+  $("leaderList").innerHTML="";
+  if(snap.empty){$("leaderList").innerHTML="<li>Henüz skor yok. İlk sen ol!</li>";return}
+  snap.forEach(doc=>{const d=doc.data(),li=document.createElement("li");li.textContent=`${d.name} — ${d.score}/30 (%${d.percent})`;$("leaderList").appendChild(li)});
+ }catch(e){$("leaderList").innerHTML="<li>Liderlik tablosu alınamadı. Firestore kurallarını ve indeksleri kontrol et.</li>"}
+}
+$("startBtn").onclick=startGame;$("nextBtn").onclick=next;$("againBtn").onclick=()=>{show("start");$("playerName").value=player};
+$("leadersBtn").onclick=showLeaders;$("showLeadersBtn").onclick=()=>{show("result");$("hello").textContent="Genel sıralama";$("score").textContent="🏆";$("correct").textContent="—";$("wrong").textContent="—";$("percent").textContent="—";$("rankTitle").textContent="HKÜ QUIZ";$("rankMessage").textContent="En yüksek puanları görüntüle.";showLeaders()};
 </script>
 </body>
 </html>
