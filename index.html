@@ -220,7 +220,7 @@ $("rankMessage").textContent=band.message;
 $("saveStatus").textContent="Puanın kaydediliyor...";
 $("leaderBox").classList.add("hidden");
 show("result");
-saveScore(player,correct,percent);
+saveScore(player,correct);
 }
 
 function firebaseReady(){
@@ -239,25 +239,25 @@ return false;
 }
 }
 
-async function saveScore(name,score,percent){
+// PUAN KAYDI: scores koleksiyonu, nickname ve score alanları
+async function saveScore(nickname,score){
 if(!(await initFirebase())){
 $("saveStatus").textContent="Firebase bağlantısı kurulamadı.";
 return;
 }
 try{
 await db.collection("scores").add({
-name:name,
-score:score,
-percent:percent,
-createdAt:firebase.firestore.FieldValue.serverTimestamp()
+nickname:nickname,
+score:Number(score)
 });
 $("saveStatus").textContent="Puanın genel liderlik tablosuna kaydedildi!";
 }catch(e){
 console.error("Puan kaydetme hatası:",e);
-$("saveStatus").textContent="Puan kaydedilemedi. Firestore kurallarını kontrol et.";
+$("saveStatus").textContent="Puan kaydedilemedi: "+e.message;
 }
 }
 
+// LİDERLİK TABLOSU: scores koleksiyonunu okur
 async function showLeaders(){
 $("leaderBox").classList.remove("hidden");
 $("leaderList").innerHTML="<li>Yükleniyor...</li>";
@@ -274,14 +274,11 @@ const snap=await db.collection("scores")
 
 const scores=[];
 snap.forEach(doc=>{
-scores.push(doc.data());
+const data=doc.data();
+scores.push({
+nickname:data.nickname || "İsimsiz",
+score:Number(data.score) || 0
 });
-
-scores.sort((a,b)=>{
-if(b.score!==a.score)return b.score-a.score;
-const aTime=a.createdAt&&a.createdAt.toMillis?a.createdAt.toMillis():0;
-const bTime=b.createdAt&&b.createdAt.toMillis?b.createdAt.toMillis():0;
-return aTime-bTime;
 });
 
 $("leaderList").innerHTML="";
@@ -291,15 +288,15 @@ $("leaderList").innerHTML="<li>Henüz skor yok. İlk sen ol!</li>";
 return;
 }
 
-scores.slice(0,20).forEach((d,i)=>{
+scores.forEach((d,i)=>{
 const li=document.createElement("li");
-li.textContent=`${i+1}. ${d.name} — ${d.score}/30 (%${d.percent})`;
+li.textContent=`${i+1}. ${d.nickname} — ${d.score}/30`;
 $("leaderList").appendChild(li);
 });
 
 }catch(e){
 console.error("Liderlik tablosu hatası:",e);
-$("leaderList").innerHTML="<li>Liderlik tablosu yüklenemedi. "+e.message+"</li>";
+$("leaderList").innerHTML="<li>Liderlik tablosu yüklenemedi: "+e.message+"</li>";
 }
 }
 
