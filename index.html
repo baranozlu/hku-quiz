@@ -11,9 +11,11 @@
 *{box-sizing:border-box}
 body{margin:0;background:radial-gradient(circle at top,#1a2b48 0,#0b1220 55%);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh;padding:20px}
 .wrap{max-width:720px;margin:0 auto}
-.top{display:flex;justify-content:space-between;align-items:center;margin:6px 0 22px}
+.top{display:flex;justify-content:space-between;align-items:center;margin:6px 0 22px;gap:10px;flex-wrap:wrap}
 .logo{font-weight:900;letter-spacing:.08em;color:var(--gold)}
 .pill{font-size:12px;color:var(--muted);border:1px solid #34445f;padding:7px 11px;border-radius:99px}
+.musicBtn{border:1px solid #536582;border-radius:99px;background:#1b2940;color:#fff;padding:9px 13px;font-size:13px;font-weight:750;cursor:pointer}
+.musicBtn.active{border-color:var(--gold);color:var(--gold)}
 .card{background:rgba(20,31,50,.96);border:1px solid #293a56;border-radius:24px;padding:24px;box-shadow:0 18px 55px #0005}
 h1{font-size:clamp(30px,7vw,48px);line-height:1.05;margin:8px 0 12px}
 h2{margin:0 0 12px;font-size:24px}
@@ -49,10 +51,16 @@ p{color:var(--muted);line-height:1.65}
 </style>
 </head>
 <body>
+
+<audio id="bgMusic" src="muzik.mp3" loop preload="auto"></audio>
+
 <div class="wrap">
 <div class="top">
 <div class="logo">HKÜ <span class="accent">QUIZ</span></div>
+<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
 <div class="pill">30 SORU · SÜRESİZ</div>
+<button class="musicBtn" id="musicBtn" type="button">♫ Müziği Aç</button>
+</div>
 </div>
 
 <section id="start" class="card">
@@ -154,6 +162,32 @@ let player="",round=[],index=0,correct=0,selected=null,db=null;
 
 const $=id=>document.getElementById(id);
 
+const music=$("bgMusic");
+const musicBtn=$("musicBtn");
+music.volume=0.2;
+
+async function startMusic(){
+try{
+await music.play();
+musicBtn.textContent="♫ Müziği Kapat";
+musicBtn.classList.add("active");
+}catch(e){
+console.log("Müzik başlatılamadı:",e);
+}
+}
+
+function toggleMusic(){
+if(music.paused){
+startMusic();
+}else{
+music.pause();
+musicBtn.textContent="♫ Müziği Aç";
+musicBtn.classList.remove("active");
+}
+}
+
+musicBtn.addEventListener("click",toggleMusic);
+
 function shuffle(arr){return [...arr].sort(()=>Math.random()-.5)}
 
 function show(id){
@@ -163,6 +197,7 @@ function show(id){
 function startGame(){
 player=$("playerName").value.trim();
 if(!player){alert("Lütfen önce adını yaz.");$("playerName").focus();return}
+startMusic();
 round=shuffle(questions);
 index=0;
 correct=0;
@@ -239,7 +274,6 @@ return false;
 }
 }
 
-// PUAN KAYDI: scores koleksiyonu, nickname ve score alanları
 async function saveScore(nickname,score){
 if(!(await initFirebase())){
 $("saveStatus").textContent="Firebase bağlantısı kurulamadı.";
@@ -257,7 +291,6 @@ $("saveStatus").textContent="Puan kaydedilemedi: "+e.message;
 }
 }
 
-// LİDERLİK TABLOSU: scores koleksiyonunu okur
 async function showLeaders(){
 $("leaderBox").classList.remove("hidden");
 $("leaderList").innerHTML="<li>Yükleniyor...</li>";
@@ -309,6 +342,7 @@ $("playerName").value=player;
 $("leadersBtn").onclick=showLeaders;
 
 $("showLeadersBtn").onclick=()=>{
+startMusic();
 show("result");
 $("hello").textContent="Genel sıralama";
 $("score").textContent="🏆";
